@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
@@ -12,11 +13,21 @@ public interface DeveloperService {
     /*
     Returns all the developers present in the Developer Store
      */
-    public List<Developer> getAllDevelopers();
+    public PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(
+            int page,
+            int size,
+            String sort,
+            String order
+    );
 
     public DeveloperResponseDTO getDeveloperByID(Long developerId);
 
-    public List<Developer> getDevelopersBySkill(String skill);
+    public List<Developer> getDevelopersBySkill(
+            String skill,
+            int page,
+            int size,
+            String sort,
+            String order);
 
     public DeveloperResponseDTO addDeveloper(CreateDeveloperRequestDTO requestDTO);
 

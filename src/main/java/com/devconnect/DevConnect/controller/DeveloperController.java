@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
@@ -27,14 +28,16 @@ public class DeveloperController {
 
 
     @GetMapping
-    public ResponseEntity<List<Developer>> getAllDevelopers() {
-        List<Developer> allDevelopers = developerService.getAllDevelopers();
+    public ResponseEntity<PageResponseDTO<DeveloperResponseDTO>> getAllDevelopers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String order
+    ) {
+        PageResponseDTO<DeveloperResponseDTO> pageResponse = developerService.getAllDevelopers(
+                page, size, sort, order);
 
-        if(allDevelopers == null || allDevelopers.isEmpty()) {
-            return ResponseEntity.noContent().build();
-        }
-
-        return ResponseEntity.ok(allDevelopers);
+        return ResponseEntity.ok(pageResponse);
     }
 
     // Path Variable
@@ -47,13 +50,16 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Developer>> getDevelopersBySkill(
+    public ResponseEntity<PageResponseDTO<DeveloperResponseDTO>> getDevelopersBySkill(
             @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int cpunt
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "asc") String order
     ) {
 
-        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
+        PageResponseDTO<DeveloperResponseDTO> developerWithSkills = developerService.getDevelopersBySkill(
+                skill, page, size, sort, order);
 
         if(developerWithSkills == null || developerWithSkills.isEmpty()) {
             return ResponseEntity.noContent().build();

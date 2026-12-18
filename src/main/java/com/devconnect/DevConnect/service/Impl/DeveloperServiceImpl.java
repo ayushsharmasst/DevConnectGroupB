@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.exception.DuplicateResourceException;
@@ -9,6 +10,10 @@ import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,6 +28,10 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     private final DeveloperRepository developerRepository;
 
+    private static final int MAX_SIZE = 100;
+    private static final int DEFAULT_SIZE = 20;
+    private static final int DEFAULT_PAGE = 0;
+
     DeveloperServiceImpl(DeveloperRepository developerRepository) {
         this.developerRepository = developerRepository;
     }
@@ -30,15 +39,38 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     @Transactional
-    public List<Developer> getAllDevelopers() {
-        List<Developer> allDevelopers = developerRepository.findAll();
-
-        for(Developer developer : allDevelopers) {
-            System.out.println(developer.getSkills());
+    public PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(
+            int page,
+            int size,
+            String sort,
+            String order
+    ) {
+        if(size > MAX_SIZE) {
+            size = MAX_SIZE;
+        }
+        if(size <1) {
+            size = DEFAULT_SIZE;
         }
 
-        return allDevelopers;
+        Sort sorted;
 
+        if(order.equals("asc")){
+            sorted = Sort.by(Sort.Direction.ASC, "name");
+        } else {
+            sorted = Sort.by(Sort.Direction.DESC, "name");
+        }
+
+        Pageable pageable = PageRequest.of(page, size, sorted);
+
+        Page<Developer> developerPage = developerRepository.findAll(pageable);
+
+        Page<DeveloperResponseDTO> responsePage = developerPage.map(
+                DeveloperResponseDTO::from);
+
+        PageResponseDTO<DeveloperResponseDTO> responseDTO =
+                PageResponseDTO.of(responsePage);
+
+        return responseDTO;
     }
 
     @Override
@@ -68,10 +100,31 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public List<Developer> getDevelopersBySkill(String skill) {
-        List<Developer> developersWithSkill = developerRepository.findDevelopersBySkill(skill);
+    public List<Developer> getDevelopersBySkill(
+            String skill,
+            int page,
+            int size,
+            String sort,
+            String order) {
+        if(size > MAX_SIZE) {
+            size = MAX_SIZE;
+        }
+        if(size <1) {
+            size = DEFAULT_SIZE;
+        }
 
-        return developersWithSkill;
+        Sort sorted;
+
+        if(order.equals("asc")){
+            sorted = Sort.by(Sort.Direction.ASC, "name");
+        } else {
+            sorted = Sort.by(Sort.Direction.DESC, "name");
+        }
+
+        Pageable pageable = PageRequest.of(page, size, sorted);
+
+        Page<Developer> developerPage = developerRepository.findDevelopersBySkill(
+                skill, pageable);
     }
 
     @Override
